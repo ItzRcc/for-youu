@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You 💗</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Courier New", monospace;
+    background: #fdf6f0;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 💌 start screen */
+#start-screen {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: #fff0f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+    color: #ff4d6d;
+    z-index: 9999;
+    cursor: pointer;
+    text-align: center;
+    animation: fadePulse 1.5s infinite;
+}
+
+@keyframes fadePulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+/* hearts */
+.hearts {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.heart {
+    position: absolute;
+    bottom: -20px;
+    color: #ffc0cb;
+    opacity: 0.6;
+    animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+    from { transform: translateY(0); }
+    to { transform: translateY(-110vh); opacity: 0; }
+}
+
+/* chat */
+.chat-container {
+    position: relative;
+    z-index: 2;
+    background: #fff0f5;
+    border-radius: 20px;
+    width: 600px;
+    height: 70vh;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    color: #ff7aa2;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+#chat {
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-right: 5px;
+}
+
+.message {
+    margin: 8px 0;
+    padding: 8px 12px;
+    border-radius: 12px;
+    max-width: 75%;
+}
+
+.me {
+    background: #ffd6e0;
+    align-self: flex-end;
+}
+
+.him {
+    background: #ffeef2;
+    align-self: flex-start;
+}
+
+.typing {
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+    background: #ffeef2;
+    border-radius: 12px;
+}
+
+.dot {
+    width: 6px;
+    height: 6px;
+    background: #ff7aa2;
+    border-radius: 50%;
+    animation: blink 1.4s infinite;
+}
+
+@keyframes blink {
+    0%,80%,100%{opacity:0.2;}
+    40%{opacity:1;}
+}
+
+.seen {
+    font-size: 11px;
+    color: #999;
+    text-align: right;
+}
+
+.poem {
+    margin-top: 10px;
+    white-space: pre-wrap;
+    line-height: 1.7;
+}
+
+.red {
+    color: #ff4d6d;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 💌 START SCREEN -->
+<div id="start-screen" onclick="startExperience()">
+    💌 You have 2 unread messages
+</div>
+
+<div class="hearts" id="hearts"></div>
+
+<!-- 🎶 music -->
+<iframe id="bg-music"
+    width="0"
+    height="0"
+    src=""
+    frameborder="0"
+    allow="autoplay">
+</iframe>
+
+<div class="chat-container">
+    <div class="header">🎮 Valorant Lobby Chat</div>
+    <div id="chat"></div>
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+
+/* 💕 hearts */
+function createHeart() {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerText = "💗";
+    h.style.left = Math.random()*100+"vw";
+    h.style.fontSize = (10+Math.random()*20)+"px";
+    h.style.animationDuration = (5+Math.random()*5)+"s";
+    document.getElementById("hearts").appendChild(h);
+    setTimeout(()=>h.remove(),10000);
+}
+setInterval(createHeart, 300);
+
+/* 🎶 play music */
+function playSong(){
+    const iframe = document.getElementById("bg-music");
+    iframe.src = "https://www.youtube.com/embed/7pKX8G6v4d8?autoplay=1&mute=0&start=42";
+}
+
+/* start experience */
+function startExperience(){
+    document.getElementById("start-screen").style.display = "none";
+
+    sendMessage("Hey...","him",1000);
+    sendMessage("How much do I mean to you?","him",3500);
+
+    sendHesitationMessage(
+        "You'll get the answer in the poem.. 💗",
+        "me",
+        6500,
+        startPoem
+    );
+}
+
+/* scroll */
+function scrollToBottom() {
+    chat.scrollTo({
+        top: chat.scrollHeight,
+        behavior: "smooth"
+    });
+}
+
+/* typing */
+function getTypingTime(text){
+    return Math.min(2500, 800 + text.length*40);
+}
+
+function showTyping(callback, duration){
+    const t = document.createElement("div");
+    t.className="typing";
+    t.innerHTML="<div class='dot'></div><div class='dot'></div><div class='dot'></div>";
+    chat.appendChild(t);
+    scrollToBottom();
+
+    setTimeout(()=>{
+        chat.removeChild(t);
+        callback();
+        scrollToBottom();
+    },duration);
+}
+
+function addMessage(text, sender){
+    const m=document.createElement("div");
+    m.className="message "+sender;
+    m.innerText=text;
+    chat.appendChild(m);
+    scrollToBottom();
+}
+
+function addSeen(){
+    const s=document.createElement("div");
+    s.className="seen";
+    s.innerText="Seen ✓✓";
+    chat.appendChild(s);
+    scrollToBottom();
+}
+
+function sendMessage(text,sender,delay,callback=null){
+    setTimeout(()=>{
+        showTyping(()=>{
+            addMessage(text,sender);
+            if(callback)callback();
+        },getTypingTime(text));
+    },delay);
+}
+
+function sendHesitationMessage(text,sender,delay,callback=null){
+    setTimeout(()=>{
+        showTyping(()=>{
+            const half=text.slice(0,text.length/2);
+            addMessage(half+"...",sender);
+
+            setTimeout(()=>{
+                chat.lastChild.innerText=text;
+                scrollToBottom();
+                if(callback)callback();
+            },1200);
+
+        },getTypingTime(text));
+    },delay);
+}
+
+/* poem */
+const lines = [
+"In a random Valorant lobby, fate pulled me into your sight,",
+"Little did I know you loved me long before I ever knew,",
+"Only your voice reached me first, soft comfort in the night,",
+"Voices turned to something deeper than I ever drew.",
+"Even when I was with someone, you hid your silent pain,",
+"Yearning in shadows, holding feelings you never let show,",
+"On the day before my chem exam, you broke through the chain,",
+"Unveiling a love so real, no longer hiding it low.",
+"Accidentally Taseen brought us together in one game,",
+"But somehow our souls connected, like they always fit,",
+"Hearts crossed states—yet distance never weakened the flame,",
+"Realizing I was falling hard, bit by bit by bit.",
+"Accepting you on second March felt like choosing my home,",
+"Jealous and protective, yet loving in all you do,",
+"I’ll fight every mile between us, no matter how far we roam,",
+"Till the day I finally stand right next to you."
+];
+
+let lineIndex=0, charIndex=0;
+
+function startPoem(){
+    setTimeout(()=>{
+        addSeen();
+
+        setTimeout(()=>{
+            playSong();
+
+            const p=document.createElement("div");
+            p.className="poem";
+            chat.appendChild(p);
+            scrollToBottom();
+
+            function typeWriter(){
+                if(lineIndex<lines.length){
+                    let line=lines[lineIndex];
+
+                    if(charIndex===0){
+                        p.innerHTML+="<span class='red'>"+line[0]+"</span>";
+                        charIndex=1;
+                    }
+
+                    if(charIndex<line.length){
+                        p.innerHTML+=line[charIndex];
+                        charIndex++;
+                        scrollToBottom();
+                        setTimeout(typeWriter,45);
+                    } else {
+                        p.innerHTML+="\n";
+                        lineIndex++;
+                        charIndex=0;
+                        setTimeout(typeWriter,600);
+                    }
+                } else {
+                    sendMessage(
+                        "Now read the first alphabet of each sentence 💗",
+                        "me",
+                        1200,
+                        () => {
+                            sendMessage(
+                                "I love you, Abhrajit 💗💗. If you love me back (which is obvious, I'm silly for asking this), send me two kissing emojis 😘😘",
+                                "me",
+                                2500
+                            );
+                        }
+                    );
+                }
+            }
+
+            typeWriter();
+        },1000);
+    },800);
+}
+</script>
+
+</body>
+</html>
